@@ -1,0 +1,53 @@
+# SAM3 Fine-tuning Config
+# Usage: torchrun --nproc_per_node=4 train.py --config config/train.yaml
+
+model:
+  checkpoint: "checkpoints/sam3_large.pt"   # 下载后放这里
+  variant: "large"                           # tiny / small / large
+  freeze_image_encoder: false                # 4x4090 够用，不冻结
+  freeze_text_encoder: true                  # 文本编码器一般不动
+
+data:
+  train_dir: "data/train"
+  val_dir: "data/val"
+  image_size: 1024
+  num_workers: 8
+  # 数据格式: COCO JSON 或 自定义 (见 dataset/custom_dataset.py)
+  format: "coco"                             # coco / custom
+  train_ann: "data/train/annotations.json"
+  val_ann: "data/val/annotations.json"
+  # 文本提示: 你的类别名称列表
+  categories:
+    - "background"
+    - "object"                               # 改成你实际的类别
+
+training:
+  epochs: 50
+  batch_size: 4                              # 每张GPU, 4090 24GB 可以跑 4
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 2
+  lr_scheduler: "cosine"                     # cosine / step
+  grad_clip: 1.0
+  precision: "bf16"                          # 4090 支持 bf16, 比 fp16 更稳
+  gradient_checkpointing: false              # 显存够则关闭，省时间
+
+loss:
+  dice_weight: 1.0
+  bce_weight: 1.0
+  iou_weight: 1.0
+
+distributed:
+  backend: "nccl"
+  num_gpus: 4
+
+logging:
+  log_dir: "outputs/logs"
+  checkpoint_dir: "outputs/checkpoints"
+  save_every_n_epochs: 5
+  eval_every_n_epochs: 2
+  tensorboard: true
+
+inference:
+  score_threshold: 0.5
+  nms_threshold: 0.7

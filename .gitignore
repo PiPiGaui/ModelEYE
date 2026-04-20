@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.so
+
+# SAM3 source (cloned during install)
+sam3/
+
+# Model checkpoints & exports
+checkpoints/
+exports/
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# Data
+data/
+
+# Training outputs
+outputs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# HuggingFace
+.cache/

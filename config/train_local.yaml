@@ -1,0 +1,52 @@
+# 本地训练配置 — RTX 5060 Laptop (8GB VRAM)
+# Usage: python train.py --config config/train_local.yaml
+
+model:
+  checkpoint: "checkpoints/sam3_large.pt"
+  variant: "large"
+  freeze_image_encoder: true    # 必须冻结! 8GB 装不下全量
+  freeze_text_encoder: true
+
+data:
+  train_dir: "data/train"
+  val_dir: "data/val"
+  image_size: 512               # 缩小到512, 省显存
+  num_workers: 4
+  format: "coco"
+  train_ann: "data/train/annotations.json"
+  val_ann: "data/val/annotations.json"
+  categories:
+    - "background"
+    - "object"
+
+training:
+  epochs: 30
+  batch_size: 1                 # 8GB 只能 batch=1
+  learning_rate: 5.0e-5         # 小 batch 用小 lr
+  weight_decay: 1.0e-4
+  warmup_epochs: 2
+  lr_scheduler: "cosine"
+  grad_clip: 1.0
+  precision: "fp16"
+  gradient_checkpointing: true  # 省约2GB显存
+  accumulation_steps: 4         # 梯度累积, 等效 batch_size=4
+
+loss:
+  dice_weight: 1.0
+  bce_weight: 1.0
+  iou_weight: 1.0
+
+distributed:
+  backend: "nccl"
+  num_gpus: 1                   # 单卡
+
+logging:
+  log_dir: "outputs/logs"
+  checkpoint_dir: "outputs/checkpoints"
+  save_every_n_epochs: 5
+  eval_every_n_epochs: 2
+  tensorboard: true
+
+inference:
+  score_threshold: 0.5
+  nms_threshold: 0.7
